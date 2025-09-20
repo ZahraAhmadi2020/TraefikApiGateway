@@ -1,0 +1,52 @@
+http:
+  middlewares:
+    strip-prefix:
+      stripPrefix:
+        prefixes:
+          - /api/service
+        forceSlash: false
+    strip-prefix-auth:
+      stripPrefix:
+        prefixes:
+          - /api/auth
+        forceSlash: false
+
+  routers:
+    simple-service:
+      rule: "Host(`localhost`) && PathPrefix(`/api/service`)"
+      service: simple-service
+      middlewares:
+        - strip-prefix
+      entryPoints:
+        - websecure
+      tls: {}
+    auth-service:
+      rule: "Host(`localhost`) && PathPrefix(`/api/auth`)"
+      service: auth-service
+      middlewares:
+        - strip-prefix-auth
+      entryPoints:
+        - websecure
+      tls: {}
+
+  services:
+    simple-service:
+      loadBalancer:
+        servers:
+          - url: "http://simple-service-1:3000"
+          - url: "http://simple-service-2:3000"
+          - url: "http://simple-service-3:3000"
+    auth-service:
+      loadBalancer:
+        servers:
+          - url: "http://auth-service:80"
+
+tls:
+  certificates:
+    - certFile: /etc/traefik/certs/localhost.crt
+      keyFile: /etc/traefik/certs/localhost.key
+  stores:
+    default:
+      defaultCertificate:
+        certFile: /etc/traefik/certs/localhost.crt
+        keyFile: /etc/traefik/certs/localhost.key

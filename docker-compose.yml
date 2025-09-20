@@ -1,0 +1,55 @@
+services:
+  traefik:
+    build:
+      context: .
+      dockerfile: Dockerfile.traefik
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+    volumes:
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./dynamic.yaml:/etc/traefik/dynamic.yaml:ro
+      - ./certs:/etc/traefik/certs:ro
+    networks:
+      - traefik-net
+
+  simple-service-1:
+    build:
+      context: ./simple-service
+      dockerfile: Dockerfile
+    expose:
+      - "3000"
+    networks:
+      - traefik-net
+
+  simple-service-2:
+    build:
+      context: ./simple-service
+      dockerfile: Dockerfile
+    expose:
+      - "3000"
+    networks:
+      - traefik-net
+
+  simple-service-3:
+    build:
+      context: ./simple-service
+      dockerfile: Dockerfile
+    expose:
+      - "3000"
+    networks:
+      - traefik-net
+
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    expose:
+      - "80"
+    networks:
+      - traefik-net
+
+networks:
+  traefik-net:
+    driver: bridge

@@ -1,0 +1,2 @@
+FROM traefik:v2.10
+RUN apk add --no-cache curl
